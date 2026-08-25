@@ -452,11 +452,17 @@ app.post('/api/sync', async (req, res) => {
   }
 });
 
-app.listen(port, async () => {
-  try {
-    await ensureLegacyUserCredentials();
-    console.log(`Prisma sync server running on http://localhost:${port}`);
-  } catch (error) {
-    console.error('User credential migration failed:', error);
-  }
-});
+// Vercel imports the Express app as a serverless function. Keep the local
+// listener for `npm run server`, but do not open a port inside Vercel.
+if (process.env.VERCEL !== '1') {
+  app.listen(port, async () => {
+    try {
+      await ensureLegacyUserCredentials();
+      console.log(`Prisma sync server running on http://localhost:${port}`);
+    } catch (error) {
+      console.error('User credential migration failed:', error);
+    }
+  });
+}
+
+export default app;
